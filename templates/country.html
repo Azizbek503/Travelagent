@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }} — Turistik Firma{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('countries') }}">← Davlatlar</a>
+<h1>{{ c.flag }} {{ c.name }}</h1>
+
+<div class="gallery">
+  {% for u in c.image_urls %}
+  <div class="g-item fallback">
+    <span class="flag-big">{{ c.flag }}</span>
+    <img src="{{ u }}" alt="{{ c.name }} {{ loop.index }}" loading="lazy" onerror="this.remove()">
+  </div>
+  {% endfor %}
+</div>
+
+<div class="detail">
+  <div class="detail-main">
+    <h2>Davlat haqida</h2>
+    <p>{{ c.info }}</p>
+    <h3>Ko'rishga arziydigan joylar</h3>
+    <ul class="places">
+      {% for p in c.places %}<li>📍 {{ p }}</li>{% endfor %}
+    </ul>
+    <p class="muted">Poytaxt: <b>{{ c.capital }}</b> · Asosiy shahar: <b>{{ c.city }}</b></p>
+  </div>
+
+  <aside class="book-box">
+    <div class="price big">{{ c.price }}$</div>
+    <p class="muted">{{ c.days }} kunlik sayohat paketi</p>
+    <p>Hisobingiz: <b>{{ '%.0f'|format(user['balance']) }}$</b></p>
+
+    {% if booking %}
+      <div class="flash error">Siz allaqachon <b>{{ bcountry['name'] }}</b> davlatini bron qilgansiz. Faqat bitta davlat mumkin.</div>
+      <a class="btn secondary" href="{{ url_for('my_booking') }}">Mening broni</a>
+    {% elif user['balance'] < c.price %}
+      <div class="flash error">Mablag' yetarli emas ({{ '%.0f'|format(c.price - user['balance']) }}$ yetishmaydi).</div>
+      <button class="btn" disabled>Bron qilish</button>
+    {% else %}
+      <form method="post" action="{{ url_for('book', slug=c.slug) }}">
+        <label>Jo'nash sanasi
+          <input type="date" name="departure" min="{{ tomorrow }}" value="{{ tomorrow }}" required>
+        </label>
+        <button class="btn" type="submit" onclick="return confirm('{{ c.name }} ni {{ c.price }}$ ga bron qilasizmi?')">Bron qilish</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

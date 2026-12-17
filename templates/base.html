@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Turistik Firma{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if user %}
+  {% if booking %}
+  <div class="countdown-bar" id="countdownBar" data-target="{{ booking['departure'] }}">
+    <span>✈️ {{ bcountry['name'] }} {{ bcountry['flag'] }} safarigacha qolgan vaqt:</span>
+    <b id="cd">--</b>
+  </div>
+  {% endif %}
+  <header class="nav">
+    <a class="brand" href="{{ url_for('countries') }}">🌍 Turistik Firma</a>
+    <nav>
+      <a href="{{ url_for('countries') }}">Davlatlar</a>
+      {% if booking %}<a href="{{ url_for('my_booking') }}">Mening broni</a>{% endif %}
+      <span class="chip">👤 {{ user['login'] }}</span>
+      <span class="chip money">💵 {{ '%.0f'|format(user['balance']) }}$</span>
+      <a class="logout" href="{{ url_for('logout') }}">Chiqish</a>
+    </nav>
+  </header>
+{% endif %}
+
+<main class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+(function () {
+  var bar = document.getElementById('countdownBar');
+  if (!bar) return;
+  var target = new Date(bar.dataset.target).getTime();
+  var out = document.getElementById('cd');
+  function tick() {
+    var diff = target - Date.now();
+    if (diff <= 0) { out.textContent = "Safar vaqti keldi! 🎉"; return; }
+    var s = Math.floor(diff / 1000);
+    var d = Math.floor(s / 86400); s %= 86400;
+    var h = Math.floor(s / 3600); s %= 3600;
+    var m = Math.floor(s / 60); s %= 60;
+    out.textContent = d + " kun " + String(h).padStart(2, '0') + " soat " +
+      String(m).padStart(2, '0') + " daqiqa " + String(s).padStart(2, '0') + " soniya";
+  }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

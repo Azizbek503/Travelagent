@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Davlatlar — Turistik Firma{% endblock %}
+{% block content %}
+<h1>Davlatlar menyusi</h1>
+<p class="muted">Sayohat qilmoqchi bo'lgan davlatingizni tanlang. Faqat <b>bitta</b> davlatni bron qilish mumkin.</p>
+
+<div class="grid">
+  {% for c in countries %}
+  <a class="card" href="{{ url_for('country', slug=c.slug) }}">
+    <div class="card-img fallback">
+      <span class="flag-big">{{ c.flag }}</span>
+      <img src="{{ c.image_urls[0] }}" alt="{{ c.name }}" loading="lazy" onerror="this.remove()">
+    </div>
+    <div class="card-body">
+      <h3>{{ c.flag }} {{ c.name }}</h3>
+      <p>{{ c.short }}</p>
+      <div class="card-foot">
+        <span class="price">{{ c.price }}$</span>
+        <span class="muted">{{ c.days }} kun</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Kirish — Turistik Firma{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>🌍 Turistik Firma</h1>
+    <p class="muted">Dunyo bo'ylab sayohatga xush kelibsiz!</p>
+
+    <div class="tabs">
+      <button type="button" class="tab {{ 'active' if mode != 'register' }}" data-mode="login">Kirish</button>
+      <button type="button" class="tab {{ 'active' if mode == 'register' }}" data-mode="register">Ro'yxatdan o'tish</button>
+    </div>
+
+    <form method="post" id="authForm">
+      <input type="hidden" name="mode" id="mode" value="{{ mode }}">
+      <label>Login
+        <input type="text" name="login" required minlength="3" autocomplete="username">
+      </label>
+      <label>Parol
+        <input type="password" name="password" required minlength="4" autocomplete="current-password">
+      </label>
+      <label id="moneyField">Pul miqdori ($) — {{ MIN_MONEY }}$ dan {{ MAX_MONEY }}$ gacha
+        <input type="number" name="money" id="money" min="{{ MIN_MONEY }}" max="{{ MAX_MONEY }}" step="1" placeholder="masalan: 2000">
+      </label>
+      <button class="btn" id="submitBtn" type="submit">Kirish</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  var tabs = document.querySelectorAll('.tab');
+  var modeInput = document.getElementById('mode');
+  var moneyField = document.getElementById('moneyField');
+  var money = document.getElementById('money');
+  var btn = document.getElementById('submitBtn');
+  function setMode(m) {
+    modeInput.value = m;
+    tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.mode === m); });
+    var reg = m === 'register';
+    moneyField.style.display = reg ? 'block' : 'none';
+    money.required = reg;
+    btn.textContent = reg ? "Ro'yxatdan o'tish" : 'Kirish';
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { setMode(t.dataset.mode); }); });
+  setMode('{{ mode }}');
+</script>
+{% endblock %}

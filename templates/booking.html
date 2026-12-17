@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Mening bronim — Turistik Firma{% endblock %}
+{% block content %}
+<h1>✅ Bron tasdiqlandi</h1>
+
+<div class="ticket">
+  <div class="ticket-flag">{{ c.flag }}</div>
+  <div>
+    <h2>{{ c.name }}</h2>
+    <p>Muddat: <b>{{ c.days }} kun</b></p>
+    <p>To'langan: <b>{{ '%.0f'|format(b['price']) }}$</b></p>
+    <p>Jo'nash: <b>{{ b['departure'][:10] }}</b>, soat 09:00</p>
+    <p>Qolgan mablag': <b>{{ '%.0f'|format(user['balance']) }}$</b></p>
+  </div>
+</div>
+
+<div class="big-count">
+  <div class="muted">Safarga qolgan vaqt</div>
+  <div class="count-boxes" id="boxes" data-target="{{ b['departure'] }}">
+    <div><b id="bd">0</b><span>kun</span></div>
+    <div><b id="bh">0</b><span>soat</span></div>
+    <div><b id="bm">0</b><span>daqiqa</span></div>
+    <div><b id="bs">0</b><span>soniya</span></div>
+  </div>
+</div>
+
+<p class="muted">Eslatma: faqat bitta davlatni bron qilish mumkin.</p>
+
+<script>
+(function () {
+  var t = new Date(document.getElementById('boxes').dataset.target).getTime();
+  function tick() {
+    var s = Math.max(0, Math.floor((t - Date.now()) / 1000));
+    document.getElementById('bd').textContent = Math.floor(s / 86400); s %= 86400;
+    document.getElementById('bh').textContent = Math.floor(s / 3600); s %= 3600;
+    document.getElementById('bm').textContent = Math.floor(s / 60);
+    document.getElementById('bs').textContent = s % 60;
+  }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+{% endblock %}
